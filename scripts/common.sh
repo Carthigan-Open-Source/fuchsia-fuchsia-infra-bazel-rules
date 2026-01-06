@@ -3,21 +3,21 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-get_workspace_root() {
-  local workspace_dir="${PWD}"
-  while [[ "${workspace_dir}" != / ]]; do
-    if [[ -e "${workspace_dir}/WORKSPACE" || -e "${workspace_dir}/WORKSPACE.bazel" ]]; then
-      echo $workspace_dir
+get_module_root() {
+  local module_dir="${PWD}"
+  while [[ "${module_dir}" != / ]]; do
+    if [[ -e "${module_dir}/MODULE.bazel" ]]; then
+      echo $module_dir
       return
     fi
-    workspace_dir="$(dirname "${workspace_dir}")"
+    module_dir="$(dirname "${module_dir}")"
   done
   echo "Unable to find workspace root"
   exit 1
 }
 
 run_bazel() {
-  local bazel="$(get_workspace_root)/tools/bazel"
+  local bazel="$(get_module_root)/tools/bazel"
 
   if [[ ! -x "${bazel}" ]]; then
     >&2 echo -n "[31;1m"

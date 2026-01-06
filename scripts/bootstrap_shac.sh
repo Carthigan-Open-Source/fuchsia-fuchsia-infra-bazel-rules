@@ -6,7 +6,7 @@
 set -eu
 
 SCRIPT_DIR=$(dirname "${BASH_SOURCE[0]}")
-WORKSPACE_ROOT=""
+MODULE_ROOT=""
 SHAC_DIR=""
 VERBOSE=0
 
@@ -47,10 +47,10 @@ function main() {
     esac
   done
 
-  WORKSPACE_ROOT=$(get_workspace_root)
-  log "Found WORKSPACE file at ${WORKSPACE_ROOT}"
+  MODULE_ROOT=$(get_module_root)
+  log "Found MODULE file at ${MODULE_ROOT}"
 
-  cd "${WORKSPACE_ROOT}/tools"
+  cd "${MODULE_ROOT}/tools"
 
   # TODO(b/301136767): Don't assume these shared shac checks are always located here.
   SHAC_DIR="../third_party/fuchsia-infra-bazel-rules/shac"
@@ -78,7 +78,7 @@ function main() {
     cp "${SHAC_DIR}/bootstrap/shac.textproto" ..
   fi
 
-  log "Success: created shac tool: ${WORKSPACE_ROOT}/tools/shac"
+  log "Success: created shac tool: ${MODULE_ROOT}/tools/shac"
 }
 
 main "$@"

@@ -7,7 +7,7 @@ set -eu
 
 SCRIPT_DIR=$(dirname "${BASH_SOURCE[0]}")
 BAZEL_ENSURE_FILE="${SCRIPT_DIR}/cipd_manifests/bazel.ensure"
-WORKSPACE_ROOT=""
+MODULE_ROOT=""
 CIPD_BIN=""
 VERBOSE=0
 CIPD_LOG_LEVEL="info"
@@ -50,21 +50,21 @@ function main() {
     esac
   done
 
-  WORKSPACE_ROOT=$(get_workspace_root)
-  log "Found WORKSPACE file at ${WORKSPACE_ROOT}"
+  MODULE_ROOT=$(get_module_root)
+  log "Found MODULE file at ${MODULE_ROOT}"
 
   if command -v cipd &> /dev/null; then
     CIPD_BIN="cipd"
     log "cipd client already on path, skipping download"
   else
-    CIPD_BIN="${WORKSPACE_ROOT}/.cipd_client"
+    CIPD_BIN="${MODULE_ROOT}/.cipd_client"
     "${SCRIPT_DIR}/bootstrap_cipd.sh" "${CIPD_BIN}"
     log "Downloaded cipd client to ${CIPD_BIN}"
   fi
 
-  "${CIPD_BIN}" ensure -ensure-file "${BAZEL_ENSURE_FILE}" -root "${WORKSPACE_ROOT}" -log-level="${CIPD_LOG_LEVEL}"
+  "${CIPD_BIN}" ensure -ensure-file "${BAZEL_ENSURE_FILE}" -root "${MODULE_ROOT}" -log-level="${CIPD_LOG_LEVEL}"
   log
-  log "Success: downloaded bazel to ${WORKSPACE_ROOT}/tools/bazel"
+  log "Success: downloaded bazel to ${MODULE_ROOT}/tools/bazel"
 }
 
 main "$@"
