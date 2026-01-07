@@ -19,7 +19,7 @@ def _fuchsia_infra_workspace_impl(ctx):
         ),
     )
 
-_fuchsia_infra_workspace = repository_rule(
+fuchsia_infra_workspace_internal = repository_rule(
     doc = """
 Adds `@fuchsia_infra_workspace//:workspace_info.bzl` containing non-heremetic
 information about this workspace's output base, which is required for generated
@@ -29,7 +29,7 @@ builder manifests and the infra local test reproduction workflow.
 )
 
 def fuchsia_infra_workspace(**kwargs):
-    _fuchsia_infra_workspace(
+    fuchsia_infra_workspace_internal(
         name = "fuchsia_infra_workspace",
         **kwargs
     )

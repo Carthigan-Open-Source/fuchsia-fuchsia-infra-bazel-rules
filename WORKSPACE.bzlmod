@@ -3,19 +3,14 @@
 # found in the LICENSE file.
 
 load("//cipd:defs.bzl", "cipd_repository")
-load(":workspace.bzl", "fuchsia_infra_workspace")
-
-fuchsia_infra_workspace()
 
 cipd_repository(
     name = "fuchsia_sdk",
-    cipd_bin = "@cipd_tool//:cipd",
     ensure_file = "//manifests:bazel_sdk.ensure",
 )
 
 cipd_repository(
     name = "rules_fuchsia",
-    cipd_bin = "@cipd_tool//:cipd",
     ensure_file = "//manifests:rules_fuchsia.ensure",
 )
 
