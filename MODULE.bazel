@@ -6,3 +6,6 @@ module(
     name = "fuchsia_infra",
     version = "0.0.1",
 )
+
+bazel_dep(name = "bazel_skylib", version = "1.9.0")
+bazel_dep(name = "rules_python", version = "1.6.3")
