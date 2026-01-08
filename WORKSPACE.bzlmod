@@ -2,16 +2,19 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-load("//cipd:defs.bzl", "cipd_repository")
+# TODO(https://fxbug.dev/308624902): Prune away any dependencies exclusively needed by `//tests/...`
+# after the source of truth in CI/CQ has switched to `@fuchsia_infra_examples//:infra`.
 
-cipd_repository(
-    name = "fuchsia_sdk",
-    ensure_file = "//manifests:bazel_sdk.ensure",
-)
+load("//cipd:defs.bzl", "cipd_repository")
 
 cipd_repository(
     name = "rules_fuchsia",
     ensure_file = "//manifests:rules_fuchsia.ensure",
+)
+
+cipd_repository(
+    name = "fuchsia_sdk",
+    ensure_file = "//manifests:bazel_sdk.ensure",
 )
 
 local_repository(
@@ -58,10 +61,10 @@ load("//infra:host_toolchains.bzl", "configure_fuchsia_clang_host_toolchain")
 
 configure_fuchsia_clang_host_toolchain(name = "host_clang_toolchain")
 
-load("@fuchsia_clang//:defs.bzl", "register_clang_toolchains")
-
-register_clang_toolchains()
-
 load("//shac:shac.bzl", "shac_deps")
 
 shac_deps()
+
+load("@fuchsia_clang//:defs.bzl", "register_clang_toolchains")
+
+register_clang_toolchains()

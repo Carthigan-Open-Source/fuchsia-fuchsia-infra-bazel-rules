@@ -7,6 +7,3 @@
 try-import %workspace%/config/common_config.bazelrc
 
 build --cxxopt='-std=c++17'
-
-# Uncomment this once the SDK has rolled which contains the flags
-#build --default_fuchsia_api_level=15

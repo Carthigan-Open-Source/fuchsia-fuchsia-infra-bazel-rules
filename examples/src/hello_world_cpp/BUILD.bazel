@@ -1,0 +1,146 @@
+# Copyright 2026 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load(
+    "@rules_fuchsia//fuchsia:defs.bzl",
+    "fuchsia_cc_binary",
+    "fuchsia_cc_test",
+    "fuchsia_component",
+    "fuchsia_component_manifest",
+    "fuchsia_package",
+    "fuchsia_platforms",
+    "fuchsia_test_component",
+    "fuchsia_test_package",
+    "fuchsia_unittest_package",
+)
+
+# Target a stable API level for all fuchsia packages.
+TARGET_API_LEVEL = "28"
+
+#
+## Example of a hello world package
+#
+fuchsia_cc_binary(
+    name = "hello_world_cpp",
+    srcs = [
+        "hello_main.cc",
+    ],
+)
+
+fuchsia_component_manifest(
+    name = "hello_world_cpp_manifest",
+    src = "meta/hello_world_cpp.cml",
+)
+
+fuchsia_component(
+    name = "hello_world_cpp_component",
+    manifest = ":hello_world_cpp_manifest",
+    deps = [":hello_world_cpp"],
+)
+
+fuchsia_package(
+    name = "pkg",
+    package_name = "hello_world_cpp",
+    components = [
+        ":hello_world_cpp_component",
+    ],
+    fuchsia_api_level = TARGET_API_LEVEL,
+    visibility = ["//visibility:public"],
+)
+
+#
+## Example of a hello world test
+#
+cc_test(
+    name = "hello_test_host",
+    size = "small",
+    srcs = ["hello_test.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_google_googletest//:gtest_main",
+    ],
+)
+
+fuchsia_cc_test(
+    name = "hello_test",
+    size = "small",
+    srcs = ["hello_test.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_google_googletest//:gtest_main",
+        "@fuchsia_sdk//pkg/fdio",
+        "@fuchsia_sdk//pkg/syslog",
+    ],
+)
+
+cc_test(
+    name = "hello_failing_test",
+    size = "small",
+    srcs = ["hello_failing_test.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_google_googletest//:gtest_main",
+    ],
+)
+
+fuchsia_unittest_package(
+    name = "test_pkg.x86_64",
+    package_name = "hello_world_cpp_tests",
+    fuchsia_api_level = TARGET_API_LEVEL,
+    platform = fuchsia_platforms.x64,
+    unit_tests = [
+        ":hello_test",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+fuchsia_unittest_package(
+    name = "test_pkg.arm64",
+    package_name = "hello_world_cpp_tests",
+    fuchsia_api_level = TARGET_API_LEVEL,
+    platform = fuchsia_platforms.arm64,
+    unit_tests = [
+        ":hello_test",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+#
+## Example of a hello world test to validate ASAN
+#
+fuchsia_cc_test(
+    name = "hello_death_test",
+    size = "small",
+    srcs = ["hello_death_test.cc"],
+    deps = [
+        "@com_google_googletest//:gtest_main",
+        "@fuchsia_sdk//pkg/fdio",
+        "@fuchsia_sdk//pkg/syslog",
+    ],
+)
+
+fuchsia_component_manifest(
+    name = "hello_death_test_manifest",
+    src = "meta/hello_death_test.cml",
+)
+
+fuchsia_test_component(
+    name = "hello_death_test_component",
+    manifest = ":hello_death_test_manifest",
+    deps = [
+        ":hello_death_test",
+    ],
+)
+
+fuchsia_test_package(
+    name = "death_test_pkg",
+    package_name = "hello_cpp_death_test",
+    fuchsia_api_level = TARGET_API_LEVEL,
+    platform = fuchsia_platforms.x64,
+    test_components = [
+        ":hello_death_test_component",
+    ],
+    visibility = ["//visibility:public"],
+)

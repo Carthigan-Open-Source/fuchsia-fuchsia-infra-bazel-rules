@@ -10,9 +10,11 @@ bazel-*
 # Files created by cipd
 .cipd/
 .cipd_client
+examples/tools/.versions/
 tools/.versions/
 
 # Tools
+examples/tools/bazel
 tools/bazel
 
 # Shac Tools
