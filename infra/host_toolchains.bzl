@@ -15,5 +15,10 @@ load(
     "//infra/private:host_clang_toolchain.bzl",
     _configure_fuchsia_clang_host_toolchain = "configure_fuchsia_clang_host_toolchain",
 )
+load(
+    "//infra/private:host_toolchain_config.bzl",
+    _fuchsia_clang_host_toolchain_config = "fuchsia_clang_host_toolchain_config",
+)
 
 configure_fuchsia_clang_host_toolchain = _configure_fuchsia_clang_host_toolchain
+fuchsia_clang_host_toolchain_config = _fuchsia_clang_host_toolchain_config
