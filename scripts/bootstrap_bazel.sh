@@ -6,7 +6,7 @@
 set -eu
 
 SCRIPT_DIR=$(dirname "${BASH_SOURCE[0]}")
-BAZEL_ENSURE_FILE="${SCRIPT_DIR}/cipd_manifests/bazel.ensure"
+BAZEL_ENSURE_FILE="${SCRIPT_DIR}/../manifests/bazel.ensure"
 MODULE_ROOT=""
 CIPD_BIN=""
 VERBOSE=0
