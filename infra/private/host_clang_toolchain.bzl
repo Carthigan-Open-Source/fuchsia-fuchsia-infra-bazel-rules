@@ -31,7 +31,7 @@ def configure_fuchsia_clang_host_toolchain(name):
 
     # Create toolchain definitions repository.
     # This creates an empty repository for non-linux hosts, which is noop.
-    _generate_fuchsia_clang_host_toolchain(name = name)
+    fuchsia_clang_host_toolchain_repo(name = name)
 
     # TODO: Should we automatically register the toolchain?
     native.register_toolchains("@{}//:all".format(name))
@@ -121,7 +121,7 @@ def _generate_fuchsia_clang_host_toolchain_impl(ctx):
         # non-hermetic host system's c++ toolchain.
         ctx.file("BUILD.bazel", content = "")
 
-_generate_fuchsia_clang_host_toolchain = repository_rule(
+fuchsia_clang_host_toolchain_repo = repository_rule(
     implementation = _generate_fuchsia_clang_host_toolchain_impl,
 )
 

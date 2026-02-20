@@ -257,3 +257,29 @@ cipd_repository = repository_rule(
     # they call bazel sync --configure
     configure = True,
 )
+
+def _cipd_repository_ext_impl(ctx):
+    repos = {}
+    for mod in ctx.modules:
+        for repo in mod.tags.repository:
+            if repo.name in repos:
+                continue
+            repos[repo.name] = repo
+
+    for name, repo in repos.items():
+        cipd_repository(
+            name = name,
+            ensure_file = repo.ensure_file,
+        )
+
+_repository_tag = tag_class(
+    attrs = {
+        "name": attr.string(mandatory = True),
+        "ensure_file": attr.label(mandatory = True),
+    },
+)
+
+cipd_repository_ext = module_extension(
+    implementation = _cipd_repository_ext_impl,
+    tag_classes = {"repository": _repository_tag},
+)
