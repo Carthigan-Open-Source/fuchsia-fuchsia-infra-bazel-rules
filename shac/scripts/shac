@@ -13,15 +13,15 @@ main() {
 
     "${root_dir}/tools/bazel" run \
       --run_under="cd $PWD && " \
-      --ui_event_filters=-info,-stderr \
+      --ui_event_filters=-info,-warning,-stderr \
       --noshow_progress \
       "@fuchsia_infra//shac/checks:setup"
 
     exec "${root_dir}/tools/bazel" run \
       --run_under="cd $PWD && " \
-      --ui_event_filters=-info,-stderr \
+      --ui_event_filters=-info,-warning,-stderr \
       --noshow_progress \
-      "@shac//:shac_bin" -- "$@"
+      "@shac//:shac" -- "$@"
 }
 
 

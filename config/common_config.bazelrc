@@ -20,9 +20,9 @@ build --experimental_retain_test_configuration_across_testonly
 cquery --experimental_retain_test_configuration_across_testonly
 aquery --experimental_retain_test_configuration_across_testonly
 
-# Enable hybrid workspace/bzlmod setup for Bazel 6.x - 8.x.
+# Use bzlmod exclusively for Bazel 7.1 - 8.x.
 common --enable_bzlmod
-common --enable_workspace
+common --noenable_workspace
 
 # We make the output writable by default
 common --experimental_writable_outputs

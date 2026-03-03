@@ -188,10 +188,10 @@
         ]
       }
     },
-    "@@fuchsia_infra+//:workspace.bzl%fuchsia_clang_ext": {
+    "@@fuchsia_infra+//:extensions.bzl%fuchsia_clang_ext": {
       "general": {
-        "bzlTransitiveDigest": "P1nUYG50Db6in5oZrRXW75400NcNLlYYwa1zWie02Qk=",
-        "usagesDigest": "iLEytim/NNA24TaDmsoIUkHGbtbNe8KETPHOZNKaWic=",
+        "bzlTransitiveDigest": "GThjmXHcQqr1LjrYdce23ycsbzUzrmg2KcGAmFX6Ftc=",
+        "usagesDigest": "R+HB7WtXQC3NpJUpKAY2ezv3PDOikgeI9RtfXJshXCE=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
@@ -211,11 +211,6 @@
             "bazel_tools",
             "rules_cc",
             "rules_cc+"
-          ],
-          [
-            "fuchsia_infra+",
-            "bazel_tools",
-            "bazel_tools"
           ],
           [
             "fuchsia_infra+",
@@ -257,8 +252,8 @@
     },
     "@@fuchsia_infra+//cipd:defs.bzl%cipd_ext": {
       "general": {
-        "bzlTransitiveDigest": "3QRceOWD1bWhpypzgrjfw0TZPYIvYmu0oKhwwO0piEk=",
-        "usagesDigest": "cjBVx35Bq5+jWIR6aqz5qGYNPi5sKlAe3egNoW6xkoA=",
+        "bzlTransitiveDigest": "Q2dL2d1vZ/C/WsDzVVJwiUZ+6NPIYk3GH5USedqT7Cs=",
+        "usagesDigest": "5lF9vXHCSKvwfwjmx1DVklgA7G0aHT+Ymm89Egvw3go=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
@@ -266,13 +261,22 @@
           "rules_fuchsia": {
             "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
             "attributes": {
-              "ensure_file": "@@//manifests:rules_fuchsia.ensure"
+              "ensure_file": "@@//manifests:rules_fuchsia.ensure",
+              "exports_files": false
             }
           },
           "fuchsia_sdk": {
             "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
             "attributes": {
-              "ensure_file": "@@//manifests:bazel_sdk.ensure"
+              "ensure_file": "@@//manifests:bazel_sdk.ensure",
+              "exports_files": false
+            }
+          },
+          "shac": {
+            "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
+            "attributes": {
+              "ensure_file": "@@fuchsia_infra+//manifests:shac.ensure",
+              "exports_files": true
             }
           }
         },
@@ -281,6 +285,11 @@
             "fuchsia_infra+",
             "bazel_tools",
             "bazel_tools"
+          ],
+          [
+            "fuchsia_infra+",
+            "fuchsia_infra",
+            "fuchsia_infra+"
           ]
         ]
       }

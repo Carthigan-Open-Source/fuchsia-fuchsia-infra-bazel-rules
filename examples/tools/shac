@@ -1,1 +1,1 @@
-../../shac/scripts/shac
+../third_party/fuchsia-infra-bazel-rules/shac/scripts/shac

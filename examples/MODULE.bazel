@@ -10,7 +10,7 @@ module(
 bazel_dep(name = "fuchsia_infra")
 local_path_override(
     module_name = "fuchsia_infra",
-    path = "..",
+    path = "third_party/fuchsia-infra-bazel-rules",
 )
 
 # BCR dependencies.
@@ -43,7 +43,7 @@ cipd_ext.repository(
 )
 use_repo(cipd_ext, "fuchsia_sdk")
 
-fuchsia_clang_ext = use_extension("@fuchsia_infra//:workspace.bzl", "fuchsia_clang_ext")
+fuchsia_clang_ext = use_extension("@fuchsia_infra//:extensions.bzl", "fuchsia_clang_ext")
 fuchsia_clang_ext.cipd_ensure(
     ensure_file = "//manifests:clang.ensure",
 )
@@ -83,3 +83,6 @@ fuchsia_clang_host_toolchain_repo = use_repo_rule("@fuchsia_infra//infra:host_to
 fuchsia_clang_host_toolchain_repo(name = "host_clang_toolchain")
 
 register_toolchains("@host_clang_toolchain//:all")
+
+# Shac
+use_repo(cipd_ext, "shac")

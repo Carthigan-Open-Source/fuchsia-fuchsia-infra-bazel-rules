@@ -272,12 +272,14 @@ def _cipd_ext_impl(ctx):
         cipd_repository(
             name = name,
             ensure_file = repo.ensure_file,
+            exports_files = repo.exports_files,
         )
 
 _repository_tag = tag_class(
     attrs = {
         "name": attr.string(mandatory = True),
         "ensure_file": attr.label(mandatory = True),
+        "exports_files": attr.bool(),
     },
 )
 

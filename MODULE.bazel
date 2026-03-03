@@ -50,7 +50,7 @@ cipd_ext.repository(
 )
 use_repo(cipd_ext, "fuchsia_sdk")
 
-fuchsia_clang_ext = use_extension("//:workspace.bzl", "fuchsia_clang_ext")
+fuchsia_clang_ext = use_extension("//:extensions.bzl", "fuchsia_clang_ext")
 fuchsia_clang_ext.cipd_ensure(
     ensure_file = "//manifests:clang.ensure",
 )
@@ -85,3 +85,23 @@ cipd_repository(
 fuchsia_infra_workspace = use_repo_rule("//infra/workspace:fuchsia_infra_workspace.bzl", "fuchsia_infra_workspace_internal")
 
 fuchsia_infra_workspace(name = "fuchsia_infra_workspace")
+
+# Shac deps
+cipd_ext.repository(
+    name = "shac",
+    ensure_file = "@fuchsia_infra//manifests:shac.ensure",
+    exports_files = True,
+)
+use_repo(cipd_ext, "shac")
+
+cipd_repository(
+    name = "black",
+    ensure_file = "@fuchsia_infra//manifests:black.ensure",
+    exports_files = True,
+)
+
+cipd_repository(
+    name = "buildifier",
+    ensure_file = "@fuchsia_infra//manifests:buildifier.ensure",
+    exports_files = True,
+)
