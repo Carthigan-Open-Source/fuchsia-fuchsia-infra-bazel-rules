@@ -190,17 +190,19 @@
     },
     "@@fuchsia_infra+//:workspace.bzl%fuchsia_clang_ext": {
       "general": {
-        "bzlTransitiveDigest": "f/XV0asNoRt2F2llDiavO3ccJ9UcdGIjljuqrG9Z8a4=",
-        "usagesDigest": "Nm/UKYIlYqwUuMS3v6ybtka/Y2pSxXy5cQNxCSPrjwA=",
+        "bzlTransitiveDigest": "P1nUYG50Db6in5oZrRXW75400NcNLlYYwa1zWie02Qk=",
+        "usagesDigest": "iLEytim/NNA24TaDmsoIUkHGbtbNe8KETPHOZNKaWic=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
         "generatedRepoSpecs": {
           "fuchsia_clang": {
-            "repoRuleId": "@@fuchsia_infra++cipd_repository_ext+rules_fuchsia//fuchsia/workspace:fuchsia_clang_repository.bzl%fuchsia_clang_repository",
+            "repoRuleId": "@@fuchsia_infra++cipd_ext+rules_fuchsia//fuchsia/workspace:fuchsia_clang_repository.bzl%fuchsia_clang_repository",
             "attributes": {
               "cipd_bin": "@@fuchsia_infra++_repo_rules+cipd_tool//:cipd",
-              "cipd_ensure_file": "@@fuchsia_infra+//manifests:clang.ensure"
+              "cipd_ensure_file": "@@//manifests:clang.ensure",
+              "cipd_tag": "",
+              "sha256": {}
             }
           }
         },
@@ -218,25 +220,25 @@
           [
             "fuchsia_infra+",
             "rules_fuchsia",
-            "fuchsia_infra++cipd_repository_ext+rules_fuchsia"
+            "fuchsia_infra++cipd_ext+rules_fuchsia"
           ],
           [
-            "fuchsia_infra++cipd_repository_ext+rules_fuchsia",
+            "fuchsia_infra++cipd_ext+rules_fuchsia",
             "bazel_skylib",
             "bazel_skylib+"
           ],
           [
-            "fuchsia_infra++cipd_repository_ext+rules_fuchsia",
+            "fuchsia_infra++cipd_ext+rules_fuchsia",
             "bazel_tools",
             "bazel_tools"
           ],
           [
-            "fuchsia_infra++cipd_repository_ext+rules_fuchsia",
+            "fuchsia_infra++cipd_ext+rules_fuchsia",
             "fuchsia_sdk",
-            "fuchsia_infra++cipd_repository_ext+fuchsia_sdk"
+            "fuchsia_infra++cipd_ext+fuchsia_sdk"
           ],
           [
-            "fuchsia_infra++cipd_repository_ext+rules_fuchsia",
+            "fuchsia_infra++cipd_ext+rules_fuchsia",
             "rules_cc",
             "rules_cc+"
           ],
@@ -253,10 +255,10 @@
         ]
       }
     },
-    "@@fuchsia_infra+//cipd:defs.bzl%cipd_repository_ext": {
+    "@@fuchsia_infra+//cipd:defs.bzl%cipd_ext": {
       "general": {
-        "bzlTransitiveDigest": "bsA79Bo3k1NeGgTRBuEZsNs44k4baT4xtRwjXmtKqbg=",
-        "usagesDigest": "ojrIM7cWy/rsQG4mguIaK4t6YWWeyiQFhMwnBiHiWMw=",
+        "bzlTransitiveDigest": "3QRceOWD1bWhpypzgrjfw0TZPYIvYmu0oKhwwO0piEk=",
+        "usagesDigest": "cjBVx35Bq5+jWIR6aqz5qGYNPi5sKlAe3egNoW6xkoA=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
@@ -264,13 +266,13 @@
           "rules_fuchsia": {
             "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
             "attributes": {
-              "ensure_file": "@@fuchsia_infra+//manifests:rules_fuchsia.ensure"
+              "ensure_file": "@@//manifests:rules_fuchsia.ensure"
             }
           },
           "fuchsia_sdk": {
             "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
             "attributes": {
-              "ensure_file": "@@fuchsia_infra+//manifests:bazel_sdk.ensure"
+              "ensure_file": "@@//manifests:bazel_sdk.ensure"
             }
           }
         },

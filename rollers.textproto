@@ -12,12 +12,12 @@ rollers: [
       dep_name: "bazel_sdk"
       ensure_files: [
         {
-          path: "manifests/bazel_sdk.ensure"
-          packages: ["fuchsia/sdk/core/fuchsia-bazel-rules/${os=linux}-${arch}"]
+          path: "examples/manifests/product_bundles.ensure"
+          packages: ["fuchsia/development/product_bundles/v2"]
         },
         {
-          path: "manifests/product_bundles.ensure"
-          packages: ["fuchsia/development/product_bundles/v2"]
+          path: "manifests/bazel_sdk.ensure"
+          packages: ["fuchsia/sdk/core/fuchsia-bazel-rules/${os=linux}-${arch}"]
         },
         {
           path: "manifests/rules_fuchsia.ensure"

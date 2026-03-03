@@ -6,8 +6,8 @@
 
 load(
     "//cipd/private:cipd_repository.bzl",
+    _cipd_ext = "cipd_ext",
     _cipd_repository = "cipd_repository",
-    _cipd_repository_ext = "cipd_repository_ext",
     _fetch_cipd_contents = "fetch_cipd_contents",
 )
 load(
@@ -16,8 +16,8 @@ load(
     _cipd_tool_repository = "cipd_tool_repository",
 )
 
+cipd_ext = _cipd_ext
 cipd_repository = _cipd_repository
-cipd_repository_ext = _cipd_repository_ext
 cipd_tool_ext = _cipd_tool_ext
 cipd_tool_repository = _cipd_tool_repository
 fetch_cipd_contents = _fetch_cipd_contents

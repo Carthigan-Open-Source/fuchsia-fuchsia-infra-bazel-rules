@@ -106,21 +106,26 @@ cipd_tool_repository = repository_rule(
 def _cipd_tool_repository_ext_impl(ctx):
     bin = None
     for mod in ctx.modules:
-        # Only allow the root module to set the binary.
-        if mod.is_root:
-            # Check to see if the root set the bin to use.
-            client_tags = mod.tags.client
-            if len(client_tags) == 2:
-                fail("only one client tag may be specified at a time")
-            elif len(client_tags) == 1:
-                bin = client_tags[0].bin
+        # `ctx.modules` traverses bazel module dependencies in a BFS, ensuring the root module's
+        # ensure files take precedence over conflicting child module ensure files.
+        client_tags = mod.tags.client
+        if len(client_tags) > 1:
+            fail("only one client tag may be specified at a time")
+
+        if client_tags:
+            bin = client_tags[0].bin
+            break
 
     cipd_tool_repository(
         name = "cipd_tool",
         bin = bin,
     )
 
-_cipd_client_tag = tag_class(attrs = {"bin": attr.string()})
+_cipd_client_tag = tag_class(
+    attrs = {
+        "bin": attr.string(),
+    },
+)
 
 cipd_tool_ext = module_extension(
     implementation = _cipd_tool_repository_ext_impl,

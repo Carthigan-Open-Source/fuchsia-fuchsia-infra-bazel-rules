@@ -28,13 +28,25 @@ cipd_tool_repository = use_repo_rule("@fuchsia_infra//cipd:defs.bzl", "cipd_tool
 
 cipd_tool_repository(name = "cipd_tool")
 
-cipd_repository_ext = use_extension("@fuchsia_infra//cipd:defs.bzl", "cipd_repository_ext")
+cipd_ext = use_extension("@fuchsia_infra//cipd:defs.bzl", "cipd_ext")
 
 # Fuchsia dependencies.
-use_repo(cipd_repository_ext, "rules_fuchsia")
-use_repo(cipd_repository_ext, "fuchsia_sdk")
+cipd_ext.repository(
+    name = "rules_fuchsia",
+    ensure_file = "//manifests:rules_fuchsia.ensure",
+)
+use_repo(cipd_ext, "rules_fuchsia")
+
+cipd_ext.repository(
+    name = "fuchsia_sdk",
+    ensure_file = "//manifests:bazel_sdk.ensure",
+)
+use_repo(cipd_ext, "fuchsia_sdk")
 
 fuchsia_clang_ext = use_extension("@fuchsia_infra//:workspace.bzl", "fuchsia_clang_ext")
+fuchsia_clang_ext.cipd_ensure(
+    ensure_file = "//manifests:clang.ensure",
+)
 use_repo(fuchsia_clang_ext, "fuchsia_clang")
 
 fuchsia_products_repository = use_repo_rule("@rules_fuchsia//fuchsia:products.bzl", "fuchsia_products_repository")

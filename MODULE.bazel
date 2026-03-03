@@ -21,39 +21,39 @@ cipd_tool_repository(name = "cipd_tool")
 
 cipd_repository = use_repo_rule("//cipd:defs.bzl", "cipd_repository")
 
-cipd_repository_ext = use_extension("//cipd:defs.bzl", "cipd_repository_ext")
+cipd_ext = use_extension("//cipd:defs.bzl", "cipd_ext")
 
 # Fuchsia dependencies.
 #
-# Since `@rules_fuchsia` is consumed via repo extension and unavailable on BCR, downstream projects
-# consuming `@fuchsia_infra` will need to use the `cipd_repository_ext` repo extension to bring in
-# `@rules_fuchsia`.
+# Since `@rules_fuchsia` is consumed via module extension and unavailable on BCR, downstream
+# projects consuming `@fuchsia_infra` should exclusively use the `cipd_ext` module extension to
+# instantiate `@rules_fuchsia` in their MODULE.bazel.
 # Otherwise, 2 different instances/versions of `@rules_fuchsia` will be used within a build and the
 # main project's `@rules_fuchsia` targets won't satisfy the providers expected by `@fuchsia_infra`
 # rules.
-# This tightly couples the versions of `@fuchsia_infra` and `@rules_fuchsia` used within a project,
-# and it will no longer be feasible select `@fuchsia_infra` <=> `@rules_fuchsia` version
-# combinations flexibly.
 #
-# Furthermore, `@rules_fuchsia` has non-trivial load-time dependencies on `@fuchsia_sdk` and
+# Additionally, `@rules_fuchsia` has non-trivial load-time dependencies on `@fuchsia_sdk` and
 # `@fuchsia_clang` and these latter dependencies are necessary even if `@fuchsia_infra` never
 # directly references `@fuchsia_sdk` and `@fuchsia_clang`.
-# Because of this, downstream projects will also need to use the below repo extensions to bring in
+# Because of this, downstream projects will also need to use the below module extensions to bring in
 # `@fuchsia_sdk` and `@fuchsia_clang`, or face double-fetching of these large dependencies and
 # potential incompatibility.
-cipd_repository_ext.repository(
+cipd_ext.repository(
     name = "rules_fuchsia",
     ensure_file = "//manifests:rules_fuchsia.ensure",
 )
-use_repo(cipd_repository_ext, "rules_fuchsia")
+use_repo(cipd_ext, "rules_fuchsia")
 
-cipd_repository_ext.repository(
+cipd_ext.repository(
     name = "fuchsia_sdk",
     ensure_file = "//manifests:bazel_sdk.ensure",
 )
-use_repo(cipd_repository_ext, "fuchsia_sdk")
+use_repo(cipd_ext, "fuchsia_sdk")
 
 fuchsia_clang_ext = use_extension("//:workspace.bzl", "fuchsia_clang_ext")
+fuchsia_clang_ext.cipd_ensure(
+    ensure_file = "//manifests:clang.ensure",
+)
 use_repo(fuchsia_clang_ext, "fuchsia_clang")
 
 # Declare CIPD dependencies.

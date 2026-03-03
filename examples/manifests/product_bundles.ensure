@@ -1,1 +1,2 @@
-../../manifests/product_bundles.ensure
+$ResolvedVersions product_bundles.resolved
+fuchsia/development/product_bundles/v2 version:31.20260225.4.1

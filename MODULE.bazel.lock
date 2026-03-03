@@ -144,36 +144,6 @@
   },
   "selectedYankedVersions": {},
   "moduleExtensions": {
-    "//cipd:defs.bzl%cipd_repository_ext": {
-      "general": {
-        "bzlTransitiveDigest": "bsA79Bo3k1NeGgTRBuEZsNs44k4baT4xtRwjXmtKqbg=",
-        "usagesDigest": "QiOP4WFcX5VP2lctE5Z6CrbfsPGXycFlixKu8MGqkhg=",
-        "recordedFileInputs": {},
-        "recordedDirentsInputs": {},
-        "envVariables": {},
-        "generatedRepoSpecs": {
-          "rules_fuchsia": {
-            "repoRuleId": "@@//cipd/private:cipd_repository.bzl%cipd_repository",
-            "attributes": {
-              "ensure_file": "@@//manifests:rules_fuchsia.ensure"
-            }
-          },
-          "fuchsia_sdk": {
-            "repoRuleId": "@@//cipd/private:cipd_repository.bzl%cipd_repository",
-            "attributes": {
-              "ensure_file": "@@//manifests:bazel_sdk.ensure"
-            }
-          }
-        },
-        "recordedRepoMappingEntries": [
-          [
-            "",
-            "bazel_tools",
-            "bazel_tools"
-          ]
-        ]
-      }
-    },
     "@@rules_java+//java:rules_java_deps.bzl%compatibility_proxy": {
       "general": {
         "bzlTransitiveDigest": "84xJEZ1jnXXwo8BXMprvBm++rRt4jsTu9liBxz0ivps=",

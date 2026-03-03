@@ -258,10 +258,12 @@ cipd_repository = repository_rule(
     configure = True,
 )
 
-def _cipd_repository_ext_impl(ctx):
+def _cipd_ext_impl(ctx):
     repos = {}
     for mod in ctx.modules:
         for repo in mod.tags.repository:
+            # `ctx.modules` traverses bazel module dependencies in a BFS, ensuring the root module's
+            # ensure files take precedence over conflicting child module ensure files.
             if repo.name in repos:
                 continue
             repos[repo.name] = repo
@@ -279,7 +281,7 @@ _repository_tag = tag_class(
     },
 )
 
-cipd_repository_ext = module_extension(
-    implementation = _cipd_repository_ext_impl,
+cipd_ext = module_extension(
+    implementation = _cipd_ext_impl,
     tag_classes = {"repository": _repository_tag},
 )
