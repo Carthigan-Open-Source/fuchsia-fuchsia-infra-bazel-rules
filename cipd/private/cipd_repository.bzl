@@ -10,12 +10,23 @@ load(":utils.bzl", "ensure_file_contains_bucket", "workspace_path")
 _PACKAGE_OVERRIDES_FILE_NAME = "package_overrides.json"
 _DEFAULT_CAS_INSTANCE = "projects/chromium-swarm/instances/default_instance"
 
-FAILURE_TEMPLATE_MSG = """
+FETCH_FAILURE_TEMPLATE_MSG = """
 --------- FAILED TO UPDATE cipd_repository {} ------
 This failure can result from an invalid cipd reference or the lock files could be out of date.
 To attempt to fix this problem run the following command:
 
 {} ensure-file-resolve -ensure-file {}
+
+------------------------------------------
+"""
+RESOLVE_FAILURE_TEMPLATE_MSG = """
+--------- FAILED TO RESOLVE cipd_repository {} ------
+Please verify that the given package and tag exist and you are authorized to access it.
+
+Ensure file content:
+```
+{}
+```
 
 ------------------------------------------
 """
@@ -51,20 +62,45 @@ def _fetch_contents(ctx):
         ctx.symlink(override, ctx.attr.content_root)
         return
 
+    ensure_file = _get_ensure_file(ctx, ctx.attr.cipd_bin)
+
     # Check whether should fetch from CAS
     _write_package_overrides_symlink(ctx)
-    override = _check_for_overrides(ctx)
+    override = _check_for_overrides(ctx, ensure_file)
     if override:
         # buildifier: disable=print
         print("Found override for {} in {}. Fetching from CAS instead of CIPD".format(ctx.name, _PACKAGE_OVERRIDES_FILE_NAME))
         _fetch_contents_from_cas(ctx, ctx.attr.cipd_bin, override, ctx.attr.content_root)
         return
 
-    # If non from the above, we fetch from CIPD
-    _fetch_contents_from_cipd(ctx, ctx.attr.cipd_bin, ctx.attr.ensure_file, ctx.attr.content_root)
+    # If none of the above, we fetch from CIPD
+    _fetch_contents_from_cipd(ctx, ctx.attr.cipd_bin, ensure_file, ctx.attr.content_root)
 
-def fetch_cipd_contents(ctx, cipd_bin, ensure_file, output_dir = "."):
-    _fetch_contents_from_cipd(ctx, cipd_bin, ensure_file, output_dir)
+def _get_ensure_file(ctx, cipd_bin):
+    if bool(ctx.attr.package) != bool(ctx.attr.tag) or bool(ctx.attr.ensure_file) == bool(ctx.attr.package):
+        fail("Exactly one of `ensure_file` or `package` + `tag` must be specified.")
+
+    if ctx.attr.ensure_file:
+        return ctx.path(ctx.attr.ensure_file)
+
+    # Generate + resolve an ensure file with package + tag on the fly.
+    ensure_file = ctx.path("generated/manifests/%s.ensure" % ctx.attr.name)
+    ensure_content = """$ResolvedVersions %s.resolved
+$VerifiedPlatform linux-amd64 linux-arm64 mac-amd64 mac-arm64
+
+%s %s""" % (ctx.attr.name, ctx.attr.package, ctx.attr.tag)
+    ctx.file(ensure_file, ensure_content)
+    result = ctx.execute(
+        [
+            ctx.path(cipd_bin),
+            "ensure-file-resolve",
+            "-ensure-file",
+            ctx.path(ensure_file),
+        ],
+    )
+    if result.return_code != 0:
+        fail(RESOLVE_FAILURE_TEMPLATE_MSG.format(ctx.name, ensure_content))
+    return ensure_file
 
 def _fetch_contents_from_cipd(ctx, cipd_bin, ensure_file, output_dir):
     result = ctx.execute(
@@ -79,7 +115,7 @@ def _fetch_contents_from_cipd(ctx, cipd_bin, ensure_file, output_dir):
         ],
     )
     if result.return_code != 0:
-        fail(FAILURE_TEMPLATE_MSG.format(ctx.name, ctx.path(cipd_bin), ctx.path(ensure_file)))
+        fail(FETCH_FAILURE_TEMPLATE_MSG.format(ctx.name, ctx.path(cipd_bin), ctx.path(ensure_file)))
 
 def _get_cas_instance(ctx, cipd_bin):
     cas = ctx.which("cas")
@@ -127,7 +163,7 @@ def _fetch_contents_from_cas(ctx, cipd_bin, override, output_dir = "."):
 def _check_for_local_releases(ctx):
     return ctx.getenv(ctx.name)
 
-def _check_for_overrides(ctx):
+def _check_for_overrides(ctx, ensure_file):
     overrides_file = ctx.path(_overrides_file(ctx))
     if not overrides_file.exists:
         return None
@@ -138,14 +174,14 @@ def _check_for_overrides(ctx):
         # name and the value as the digest. Continue to suppor this until we have
         # come up with a new format.
         for name in overrides.keys():
-            if ensure_file_contains_bucket(ctx, ctx.attr.ensure_file, name):
+            if ensure_file_contains_bucket(ctx, ensure_file, name):
                 return {
                     "cas_instance": _DEFAULT_CAS_INSTANCE,
                     "cas_digest": overrides[name],
                 }
     elif type(overrides) == "list":
         for override in overrides:
-            if ensure_file_contains_bucket(ctx, ctx.attr.ensure_file, override["name"]):
+            if ensure_file_contains_bucket(ctx, ensure_file, override["name"]):
                 return override
     else:
         fail("Invalid package_overrides.json format")
@@ -167,7 +203,7 @@ def _write_package_overrides_symlink(ctx):
         _PACKAGE_OVERRIDES_FILE_NAME,
     )
 
-def add_exports_files_build_footer(ctx):
+def _add_exports_files_build_footer(ctx):
     existing_content = ctx.path("BUILD.bazel").exists and ctx.read("BUILD.bazel") or ""
 
     if existing_content.find("default_visibility") == -1:
@@ -181,7 +217,7 @@ def _cipd_repository_impl(ctx):
     _fetch_contents(ctx)
     workspace_and_buildfile(ctx)
     if ctx.attr.exports_files:
-        add_exports_files_build_footer(ctx)
+        _add_exports_files_build_footer(ctx)
 
 cipd_repository = repository_rule(
     implementation = _cipd_repository_impl,
@@ -233,7 +269,19 @@ cipd_repository = repository_rule(
     to start tracking the overrides file.
     """,
     attrs = {
-        "ensure_file": attr.label(allow_files = True, mandatory = True),
+        "ensure_file": attr.label(
+            allow_single_file = True,
+            doc = """Fetch from CIPD via ensure file.
+            Exactly one of `ensure_file` or `package` + `tag` must be specified.""",
+        ),
+        "package": attr.string(
+            doc = """Fetch from CIPD via package path + tag.
+            Exactly one of `ensure_file` or `package` + `tag` must be specified.""",
+        ),
+        "tag": attr.string(
+            doc = """Fetch from CIPD via package path + tag.
+            Exactly one of `ensure_file` or `package` + `tag` must be specified.""",
+        ),
         "cipd_bin": attr.label(default = "@cipd_tool//:cipd"),
         "workspace_file": attr.label(),
         "workspace_file_content": attr.string(),
@@ -251,7 +299,10 @@ cipd_repository = repository_rule(
             `build_file[_content]` and `workspace_file[_content]` are unaffected by this field and always placed at the new repository's root.""",
             default = ".",
         ),
-        "_overrides": attr.label(allow_files = True, default = "//:{}".format(_PACKAGE_OVERRIDES_FILE_NAME)),
+        "_overrides": attr.label(
+            allow_single_file = True,
+            default = "//:{}".format(_PACKAGE_OVERRIDES_FILE_NAME),
+        ),
     },
     # This is needed to allow users to pick up package_override.json files when
     # they call bazel sync --configure
@@ -272,14 +323,20 @@ def _cipd_ext_impl(ctx):
         cipd_repository(
             name = name,
             ensure_file = repo.ensure_file,
+            package = repo.package,
+            tag = repo.tag,
             exports_files = repo.exports_files,
+            cipd_bin = repo.cipd_bin,
         )
 
 _repository_tag = tag_class(
     attrs = {
         "name": attr.string(mandatory = True),
-        "ensure_file": attr.label(mandatory = True),
+        "ensure_file": attr.label(),
+        "package": attr.string(),
+        "tag": attr.string(),
         "exports_files": attr.bool(),
+        "cipd_bin": attr.label(),
     },
 )
 

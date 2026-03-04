@@ -252,8 +252,8 @@
     },
     "@@fuchsia_infra+//cipd:defs.bzl%cipd_ext": {
       "general": {
-        "bzlTransitiveDigest": "Q2dL2d1vZ/C/WsDzVVJwiUZ+6NPIYk3GH5USedqT7Cs=",
-        "usagesDigest": "5lF9vXHCSKvwfwjmx1DVklgA7G0aHT+Ymm89Egvw3go=",
+        "bzlTransitiveDigest": "c0r2xw00GZBEbqId/bfZw4zCsztgdNf/d/8lHq6IMKY=",
+        "usagesDigest": "dWEg6t7uhECb5sC6lSHCy0U458/W25S8uNLbz5+3LDs=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
@@ -262,21 +262,39 @@
             "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
             "attributes": {
               "ensure_file": "@@//manifests:rules_fuchsia.ensure",
-              "exports_files": false
+              "package": "",
+              "tag": "",
+              "exports_files": false,
+              "cipd_bin": "@@fuchsia_infra++_repo_rules+cipd_tool//:cipd"
             }
           },
           "fuchsia_sdk": {
             "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
             "attributes": {
               "ensure_file": "@@//manifests:bazel_sdk.ensure",
-              "exports_files": false
+              "package": "",
+              "tag": "",
+              "exports_files": false,
+              "cipd_bin": "@@fuchsia_infra++_repo_rules+cipd_tool//:cipd"
+            }
+          },
+          "test_repo": {
+            "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
+            "attributes": {
+              "package": "fuchsia/development/product_bundles/v2",
+              "tag": "version:31.20260225.5.1100JJJ",
+              "exports_files": true,
+              "cipd_bin": "@@fuchsia_infra++_repo_rules+cipd_tool//:cipd"
             }
           },
           "shac": {
             "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
             "attributes": {
               "ensure_file": "@@fuchsia_infra+//manifests:shac.ensure",
-              "exports_files": true
+              "package": "",
+              "tag": "",
+              "exports_files": true,
+              "cipd_bin": "@@fuchsia_infra++_repo_rules+cipd_tool//:cipd"
             }
           }
         },

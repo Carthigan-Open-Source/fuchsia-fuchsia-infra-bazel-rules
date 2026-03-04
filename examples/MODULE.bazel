@@ -86,3 +86,12 @@ register_toolchains("@host_clang_toolchain//:all")
 
 # Shac
 use_repo(cipd_ext, "shac")
+
+# For validating CIPD build rules
+cipd_ext.repository(
+    name = "test_repo",
+    exports_files = True,
+    package = "fuchsia/development/product_bundles/v2",
+    tag = "version:31.20260225.5.1100",
+)
+use_repo(cipd_ext, "test_repo")
