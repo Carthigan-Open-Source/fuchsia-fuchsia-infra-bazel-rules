@@ -8,7 +8,7 @@ TEST(HelloDeathTest, AddressSanitizerWorks) {
   ASSERT_DEATH(
       {
         // Volatile to suppress optimizations
-        volatile int* p = new int;
+        volatile int *p = new int;
         delete p;
         // Use after free!
         *p = 42;

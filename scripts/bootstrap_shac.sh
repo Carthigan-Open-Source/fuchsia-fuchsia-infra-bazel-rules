@@ -70,12 +70,12 @@ function main() {
 
   if [[ ! -f ../shac.star ]]; then
     log "Creating shac.star file"
-    cp "${SHAC_DIR}/bootstrap/shac.star" ..
+    cp "${SHAC_DIR}/bootstrap/shac.star.template" "../shac.star"
   fi
 
   if [[ ! -f ../shac.textproto ]]; then
     log "Creating shac.textproto file"
-    cp "${SHAC_DIR}/bootstrap/shac.textproto" ..
+    cp "${SHAC_DIR}/bootstrap/shac.textproto.template" "../shac.textproto"
   fi
 
   log "Success: created shac tool: ${MODULE_ROOT}/tools/shac"

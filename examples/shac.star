@@ -1,1 +1,1 @@
-third_party/fuchsia-infra-bazel-rules/shac/bootstrap/shac.star
+../shac/bootstrap/shac.star.template

@@ -1,1 +1,1 @@
-third_party/fuchsia-infra-bazel-rules/shac/bootstrap/shac.textproto
+../shac/bootstrap/shac.textproto.template

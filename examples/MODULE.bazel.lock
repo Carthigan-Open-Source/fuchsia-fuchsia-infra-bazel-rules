@@ -252,8 +252,8 @@
     },
     "@@fuchsia_infra+//cipd:defs.bzl%cipd_ext": {
       "general": {
-        "bzlTransitiveDigest": "c0r2xw00GZBEbqId/bfZw4zCsztgdNf/d/8lHq6IMKY=",
-        "usagesDigest": "dWEg6t7uhECb5sC6lSHCy0U458/W25S8uNLbz5+3LDs=",
+        "bzlTransitiveDigest": "fJkxs06iLDUxIuKRBBRpSB5AjrkC8jPPKegXtDCURi0=",
+        "usagesDigest": "cyBgOzFCehM5QLYzeEQbihKWl2ySq8FWEMD/E0+DYH4=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
@@ -282,7 +282,7 @@
             "repoRuleId": "@@fuchsia_infra+//cipd/private:cipd_repository.bzl%cipd_repository",
             "attributes": {
               "package": "fuchsia/development/product_bundles/v2",
-              "tag": "version:31.20260225.5.1100JJJ",
+              "tag": "version:31.20260225.5.1100",
               "exports_files": true,
               "cipd_bin": "@@fuchsia_infra++_repo_rules+cipd_tool//:cipd"
             }
