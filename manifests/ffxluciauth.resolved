@@ -2,17 +2,17 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/ffxluciauth/linux-amd64
-	git_revision:4d0832425f84f09285dcc699d0d3391b2a4ff7ed
-	Gv2v9i9RoXTatf1bx1mwAuEdRHkhdDYEp9I8EcnSeiMC
+	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+	Q2M1beacC-NmP10XMy1wL1vQbLY6BMe-CpPx4BjeRDcC
 
 fuchsia/infra/ffxluciauth/linux-arm64
-	git_revision:4d0832425f84f09285dcc699d0d3391b2a4ff7ed
-	er1BskZnSS1eVnMoRtyz2BAhYNqfuRj-zMLAKk5vrZEC
+	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+	EdxBBBNQDCeneNkMro45Ix1U2j-74z1vTRtA3HodAs0C
 
 fuchsia/infra/ffxluciauth/mac-amd64
-	git_revision:4d0832425f84f09285dcc699d0d3391b2a4ff7ed
-	gulG8ht-Va29421u8jgRd1sJ6cBmCzMsuAaCtqeiJe4C
+	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+	yWg4fytIm_0dvt_BmJGqs3xrVP6fjKwEKkTPldwIkTYC
 
 fuchsia/infra/ffxluciauth/mac-arm64
-	git_revision:4d0832425f84f09285dcc699d0d3391b2a4ff7ed
-	HTj_hRTNsJ1pEl-WdPuEOOmrc3bE5IsbPdX4jFp6TmMC
+	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+	w70zZqYPViroXjSeN7DoFTexHOq64LgFCyyGvKow2f8C
