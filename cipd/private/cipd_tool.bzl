@@ -39,7 +39,7 @@ def _platform(repository_ctx):
 def _cipd_revision(repository_ctx):
     version_file = repository_ctx.attr._cipd_client_version
     rev = repository_ctx.read(version_file)
-    return rev
+    return rev.strip()
 
 def _sha_for_platform(repository_ctx, platform):
     digests_file = repository_ctx.attr._cipd_client_version_digests
