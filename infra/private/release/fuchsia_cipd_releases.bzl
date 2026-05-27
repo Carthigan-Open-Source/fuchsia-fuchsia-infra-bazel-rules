@@ -12,8 +12,7 @@ def fuchsia_cipd_releases(
         *,
         name,
         pkg,
-        cipd_prefix = None,
-        cipd_pkg_name_base = None,  # Deprecated
+        cipd_prefix,
         extra_content = {},
         include_asan_variant = False,
         tags = ["manual"],
@@ -30,7 +29,7 @@ def fuchsia_cipd_releases(
     fuchsia_cipd_releases(
         name = "hello_driver_cipd",
         pkg = "//src/hello_driver:pkg",
-        cipd_pkg_name_base = "fuchsia/drivers/hello_driver",
+        cipd_prefix = "fuchsia/drivers/hello_driver",
         extra_content = {
             "//src/hello_driver:hello_driver_licenses.spdx.json": "licenses.spdx.json",
             "//src/hello_driver:README.fuchsia": "README.fuchsia",
@@ -47,20 +46,18 @@ def fuchsia_cipd_releases(
            - ${cipd_prefix}/debug-symbols-${cpu}
            - ${cipd_prefix}/${cpu}-asan
            - ${cipd_prefix}/debug-symbols-${cpu}-asan
-        cipd_pkg_name_base: Deprecated. Please use `cipd_prefix`.
         extra_content: A mapping of label to dest directory/file paths.
           Dest paths are included in the ${cipd_prefix}/${cpu}[-asan] uploads.
         include_asan_variant: Whether to also upload an asan variant of `pkg`.
         tags: Typical meaning in Bazel. Defaults to ["manual"].
         **kwargs: extra attributes to pass along to the build rule.
     """
-    cipd_prefix = (cipd_prefix or cipd_pkg_name_base).strip("/")
     deps = []
 
     deps.append(name + "_artifact")
     fuchsia_artifact_cipd_release(
         name = name + "_artifact",
-        pkg_name = "%s/{cpu}" % cipd_prefix,
+        pkg_name = cipd_prefix + "/{cpu}",
         deps = [pkg],
         extra_content = extra_content,
         tags = tags + ["manual"],
@@ -70,7 +67,7 @@ def fuchsia_cipd_releases(
     deps.append(name + "_debug_symbol")
     fuchsia_debug_symbol_cipd_release(
         name = name + "_debug_symbol",
-        pkg_name = "%s/debug-symbols-{cpu}" % cipd_prefix,
+        pkg_name = cipd_prefix + "/debug-symbols-{cpu}",
         deps = [pkg],
         tags = tags + ["manual"],
         **kwargs
@@ -80,7 +77,7 @@ def fuchsia_cipd_releases(
         deps.append(name + "_asan_artifact")
         fuchsia_artifact_cipd_release(
             name = name + "_asan_artifact",
-            pkg_name = "%s/{cpu}-asan" % cipd_prefix,
+            pkg_name = cipd_prefix + "/{cpu}-asan",
             deps = [pkg],
             extra_content = extra_content,
             asan_enabled = True,
@@ -91,7 +88,7 @@ def fuchsia_cipd_releases(
         deps.append(name + "_asan_debug_symbol")
         fuchsia_debug_symbol_cipd_release(
             name = name + "_asan_debug_symbol",
-            pkg_name = "%s/debug-symbols-{cpu}-asan" % cipd_prefix,
+            pkg_name = cipd_prefix + "/debug-symbols-{cpu}-asan",
             deps = [pkg],
             asan_enabled = True,
             tags = tags + ["manual"],

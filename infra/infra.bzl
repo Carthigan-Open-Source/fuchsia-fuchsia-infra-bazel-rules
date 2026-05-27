@@ -13,10 +13,6 @@ load(
     _FuchsiaBuilderGroupInfo = "FuchsiaBuilderGroupInfo",
 )
 load(
-    "//infra/private/release:fuchsia_artifact_cipd_release.bzl",
-    _fuchsia_artifact_cipd_release = "fuchsia_artifact_cipd_release",
-)
-load(
     "//infra/private/release:fuchsia_assembly_configuration_cipd_release.bzl",
     _fuchsia_assembly_configuration_cipd_release = "fuchsia_assembly_configuration_cipd_release",
 )
@@ -27,10 +23,6 @@ load(
 load(
     "//infra/private/release:fuchsia_cipd_releases.bzl",
     _fuchsia_cipd_releases = "fuchsia_cipd_releases",
-)
-load(
-    "//infra/private/release:fuchsia_debug_symbol_cipd_release.bzl",
-    _fuchsia_debug_symbol_cipd_release = "fuchsia_debug_symbol_cipd_release",
 )
 load(
     "//infra/private/release:fuchsia_file_cipd_release.bzl",
@@ -53,8 +45,6 @@ load(
 fuchsia_builder_group = _fuchsia_builder_group
 
 # release rules
-fuchsia_artifact_cipd_release = _fuchsia_artifact_cipd_release
-fuchsia_debug_symbol_cipd_release = _fuchsia_debug_symbol_cipd_release
 fuchsia_assembly_configuration_cipd_release = _fuchsia_assembly_configuration_cipd_release
 fuchsia_file_cipd_release = _fuchsia_file_cipd_release
 fuchsia_cipd_releases = _fuchsia_cipd_releases

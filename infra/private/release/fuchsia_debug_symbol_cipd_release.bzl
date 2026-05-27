@@ -71,7 +71,7 @@ def _fuchsia_debug_symbol_cipd_release_impl(ctx):
     ctx.actions.write(
         output = cipd_manifest,
         content = json.encode_indent({
-            "pkg_name": ctx.attr.pkg_name.replace("{cpu}", cpu),
+            "pkg_name": "/".join([p for p in ctx.attr.pkg_name.split("/") if p]).replace("{cpu}", cpu),
             "files": [{
                 "source": paths.join(get_project_execroot(ctx), merged_build_id_dir.path),
                 "dest": ".",

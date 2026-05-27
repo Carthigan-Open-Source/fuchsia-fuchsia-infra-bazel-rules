@@ -252,7 +252,7 @@
     },
     "@@fuchsia_infra+//cipd:defs.bzl%cipd_ext": {
       "general": {
-        "bzlTransitiveDigest": "fJkxs06iLDUxIuKRBBRpSB5AjrkC8jPPKegXtDCURi0=",
+        "bzlTransitiveDigest": "9gzSV+WPamRhMU3AeONqsKVFm6GubOeNb2NYLLHlFu4=",
         "usagesDigest": "cyBgOzFCehM5QLYzeEQbihKWl2ySq8FWEMD/E0+DYH4=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},

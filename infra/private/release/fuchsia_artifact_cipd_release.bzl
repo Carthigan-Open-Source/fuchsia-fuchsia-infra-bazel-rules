@@ -70,7 +70,7 @@ def _fuchsia_artifact_cipd_release_impl(ctx):
     ctx.actions.write(
         output = cipd_manifest,
         content = json.encode_indent({
-            "pkg_name": ctx.attr.pkg_name.replace("{cpu}", cpu),
+            "pkg_name": "/".join([p for p in ctx.attr.pkg_name.split("/") if p]).replace("{cpu}", cpu),
             "files": file_configs,
             "tags": collect_release_tags(ctx),
         }),
