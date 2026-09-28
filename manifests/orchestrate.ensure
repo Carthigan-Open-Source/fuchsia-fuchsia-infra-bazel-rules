@@ -1,3 +1,3 @@
 $ResolvedVersions orchestrate.resolved
 $VerifiedPlatform linux-amd64
-fuchsia/tools/orchestrate/${platform} git_revision:e7a969872b046ed598e8ff97d7de7f66fba64f72
+fuchsia/tools/orchestrate/${platform} git_revision:7395fbcfd4a02ededcc9f5a342900acf8b545f28
