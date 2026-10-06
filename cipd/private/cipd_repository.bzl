@@ -81,7 +81,14 @@ def _get_ensure_file(ctx, cipd_bin):
         fail("Exactly one of `ensure_file` or `package` + `tag` must be specified.")
 
     if ctx.attr.ensure_file:
-        return ctx.path(ctx.attr.ensure_file)
+        ensure_file = ctx.path(ctx.attr.ensure_file)
+        ctx.watch(ensure_file)
+        resolved_file = ensure_file.dirname.get_child(
+            ensure_file.basename.removesuffix(".ensure") + ".resolved",
+        )
+        if resolved_file.exists:
+            ctx.watch(resolved_file)
+        return ensure_file
 
     # Generate + resolve an ensure file with package + tag on the fly.
     ensure_file = ctx.path("generated/manifests/%s.ensure" % ctx.attr.name)
