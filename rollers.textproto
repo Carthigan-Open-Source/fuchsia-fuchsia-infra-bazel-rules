@@ -120,7 +120,7 @@ rollers: [
       ensure_files: [
         {
           path: "manifests/orchestrate.ensure"
-          packages: ["fuchsia/tools/orchestrate/${platform}"]
+          packages: ["fuchsia/tools/orchestrate/linux-amd64"]
         }
       ]
       tag: "git_revision"
