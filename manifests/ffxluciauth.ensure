@@ -1,3 +1,3 @@
 $ResolvedVersions ffxluciauth.resolved
 $VerifiedPlatform linux-amd64 linux-arm64 mac-amd64 mac-arm64
-fuchsia/infra/ffxluciauth/${platform} git_revision:4eab1dd15fb728fbc8ba3ed51052061a57874f04
+fuchsia/infra/ffxluciauth/${platform} git_revision:102c76cd760e9ec3c7cbdf98d9d20ab394107ea2
