@@ -71,7 +71,6 @@ fuchsia_cc_test(
     deps = [
         "@com_google_googletest//:gtest_main",
         "@fuchsia_sdk//pkg/fdio",
-        "@fuchsia_sdk//pkg/syslog",
     ],
 )
 
@@ -117,7 +116,6 @@ fuchsia_cc_test(
     deps = [
         "@com_google_googletest//:gtest_main",
         "@fuchsia_sdk//pkg/fdio",
-        "@fuchsia_sdk//pkg/syslog",
     ],
 )
 
