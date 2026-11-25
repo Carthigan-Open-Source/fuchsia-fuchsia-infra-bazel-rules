@@ -1,3 +1,3 @@
 $ResolvedVersions shac.resolved
 $VerifiedPlatform linux-amd64 linux-arm64 mac-amd64 mac-arm64
-fuchsia/shac/${platform} git_revision:b718315afb5f6df03e119161769a38419101a1ea
+fuchsia/shac/${platform} git_revision:c41f27f9f9e5a9f505ad97a423c46a9750b1e37f
