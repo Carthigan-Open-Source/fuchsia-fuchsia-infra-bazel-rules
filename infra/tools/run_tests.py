@@ -46,9 +46,18 @@ def _is_valid_symlink(file: Path) -> bool:
     return file.is_symlink() and file.exists()
 
 
+def _resolve_symlink(file: Path) -> Path:
+    """Resolve one symlink hop, anchoring relative targets to file.parent."""
+    link = file.readlink()
+    target = link if link.is_absolute() else file.parent / link
+    return Path(os.path.normpath(target))
+
+
 def _expand_symlinks(files: Iterable[Path]) -> List[Path]:
     return (
-        _expand_symlinks([file.readlink() for file in files if _is_valid_symlink(file)])
+        _expand_symlinks(
+            [_resolve_symlink(file) for file in files if _is_valid_symlink(file)]
+        )
         + list(files)
         if files
         else []
@@ -67,15 +76,14 @@ def _expand(files: Iterable[Path]) -> Set[Path]:
     )
 
 
-def expand_paths(base: Path, files: Iterable[str]) -> List[Path]:
+def expand_paths(base: Path, files: Iterable[str]) -> Set[Path]:
     # Expand effective fileset for `files`.
-    return set(
-        [
-            expanded.relative_to(base)
-            for expanded in _expand(base / file for file in files)
-            if expanded.is_relative_to(base)
-        ]
-    )
+    base = Path(os.path.normpath(base))
+    return {
+        expanded.relative_to(base)
+        for expanded in _expand(base / file for file in files)
+        if expanded.is_relative_to(base)
+    }
 
 
 def get_test_out_dir(test_group):
@@ -96,6 +104,8 @@ def make_sandbox(base_dir, paths, strategy):
     if strategy == "disable":
         return base_dir
 
+    base_dir = Path(os.path.normpath(base_dir))
+
     # Dedupe paths (remove paths that are children of already specified directories).
     # Also recurse symlinks.
     paths = expand_paths(base_dir, paths)
@@ -111,11 +121,7 @@ def make_sandbox(base_dir, paths, strategy):
                 if not _is_valid_symlink(src):
                     continue
 
-                src_link = src.readlink()
-                if src_link.is_absolute():
-                    src = src_link
-                else:
-                    src = src.parent / src_link
+                src = _resolve_symlink(src)
 
                 # Preserve symlinks if their target will also be copied into the
                 # sandbox, even for the copy sandbox strategy. This is because

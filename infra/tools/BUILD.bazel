@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-load("@rules_python//python:defs.bzl", "py_binary")
+load("@rules_python//python:defs.bzl", "py_binary", "py_test")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -47,6 +47,15 @@ py_binary(
 py_binary(
     name = "run_tests",
     srcs = ["run_tests.py"],
+    python_version = "PY3",
+)
+
+py_test(
+    name = "run_tests_test",
+    srcs = [
+        "run_tests.py",
+        "run_tests_test.py",
+    ],
     python_version = "PY3",
 )
 
