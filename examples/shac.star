@@ -1,0 +1,1 @@
+../shac/bootstrap/shac.star.template

@@ -1,0 +1,5 @@
+$ResolvedVersions bazel.resolved
+$VerifiedPlatform linux-amd64 linux-arm64
+
+@Subdir tools
+fuchsia/third_party/3pp/bazel/${platform} version:2@8.9.0.9

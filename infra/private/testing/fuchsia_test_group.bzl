@@ -1,0 +1,253 @@
+# Copyright 2023 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+"""Defines the base fuchsia_test_group builddef."""
+
+#TODO: Make this not private
+load("@rules_fuchsia//fuchsia:private_defs.bzl", "FuchsiaPackageInfo", "FuchsiaProductBundleInfo", "FuchsiaRunnableInfo")
+load("//infra/private:providers.bzl", "FuchsiaTestEnvironmentInfo")
+load("//infra/private:utils.bzl", "ASAN_ATTRS", "build_with_asan_transition", "get_target_execroot")
+load(":common.bzl", "BUILDDEF", "generate_FuchsiaTestGroupInfo", "local_test_orchestration_executable", "write_test_manifests")
+load(":flags.bzl", "ENABLED_EXPERIMENTS", "get_effective_experiments")
+load(":fuchsia_test_target.bzl", "TestTarget")
+
+def fuchsia_test_group(
+        *,
+        name,
+        test_target,
+        product_bundle,
+        environment_setup = [],
+        deps = [],
+        non_test_deps = [],
+        asan_enabled = False,
+        hwasan_enabled = False,
+        hermetic = True,
+        luci_auth_enabled = True,
+        timeout_secs = 3600,
+        tags = ["manual"],
+        **kwargs):
+    """Defines a collection of tests that can be run against a fuchsia target.
+
+    This lets your specify a collection of tests (typically
+    `fuchsia_test_package` targets) to be scheduled against a `test_target` that
+    is provisioned with `product_bundle`.
+
+    The target produced by this rule can be used in `fuchsia_builder_group` to
+    be included in a builder's CQ/CI test runs.
+    An infrastructure CQ/CI run can also be simulated by running `bazel test` on
+    the test group target.
+
+    Example usage:
+    ```
+    load("@fuchsia_infra//:infra.bzl", "TEST_TARGET", "fuchsia_test_group")
+
+    fuchsia_test_group(
+        name = "tests_qemu_asan",
+        test_target = TEST_TARGET.QEMU,
+        product_bundle = "@fuchsia_products//:core.x64",
+        asan_enabled = True,
+        environment_setup = [ "//src/foo:driver_pkg.component" ],
+        deps = [ "//src/foo:test_package" ],
+    )
+
+    // In this example, an infrastructure test execution run can be simulated by
+    // running `bazel test :tests_qemu_asan`.
+    ```
+
+    Args:
+        name: The target name.
+        test_target: Specify the `TEST_TARGET` device to test against. Examples:
+          - `TEST_TARGET.QEMU`
+          - `TEST_TARGET.VIM3`
+        product_bundle: Specify the product bundle label to provision the
+            `test_target`.
+        environment_setup: A list of target actions to run before tests.
+          Requires `hermetic = False`.
+        deps: A list of tests to run in this test group.
+        non_test_deps: Non-test runtime file dependencies to include in the
+          testing environment.
+        asan_enabled: Whether to build the `deps` and `environment_setup` with
+          asan.
+        hwasan_enabled: Whether to build the `deps` and `environment_setup` with
+          hwasan.
+        hermetic: Controls whether this test group is automatically resharded.
+        luci_auth_enabled: Whether to use luci-auth. Required for fetching
+          internal product bundles, downloading certain packages from CIPD, and
+          ResultDB test reporting.
+        timeout_secs: The timeout in seconds for running this test group,
+          including provisioning and environment setup.
+          Defaults to 3600 (one hour).
+        tags: Typical meaning in Bazel. Defaults to ["manual"].
+        **kwargs: extra attributes to pass along to the build rule.
+    """
+
+    _test_target = TestTarget(None, test_target)
+    if _test_target.is_host:
+        fail("Please use `fuchsia_host_test_group` instead.")
+    if not _test_target.is_fuchsia:
+        fail("Incompatible test target: `%s`" % _test_target.key)
+
+    experiments = kwargs.pop("experiments_INTERNAL_USE_ONLY", [])
+    if not luci_auth_enabled:
+        experiments.append("no-luci-auth")
+
+    fuchsia_test_group_test(
+        name = name,
+        test_target = test_target,
+        product_bundle = product_bundle,
+        environment_setup = environment_setup,
+        deps = deps,
+        non_test_deps = non_test_deps + ["@fuchsia_sdk//:all_files"],
+        hermetic = hermetic,
+        asan_enabled = asan_enabled,
+        hwasan_enabled = hwasan_enabled,
+        tags = tags + BUILDDEF.tags,
+        experiments_INTERNAL_USE_ONLY = experiments,
+        timeout_secs = timeout_secs,
+        **kwargs
+    )
+
+def _fuchsia_test_group_impl(ctx):
+    sdk = ctx.toolchains["@rules_fuchsia//fuchsia/toolchains:sdk"]
+    test_target = TestTarget(ctx, ctx.attr.test_target)
+    _validate_direct_dependencies(test_target, ctx.attr.deps)
+
+    if ctx.attr.environment_setup and ctx.attr.hermetic:
+        fail("Specifying `environment_setup` requires `hermetic = False`.")
+
+    # Non-hermetic test groups are not automatically resharded.
+    # Using a experiment flag that's unique to this target is enough for this.
+    # See `test_group_primary_key`.
+    non_hermetic_unique_experiment = []
+    if not ctx.attr.hermetic:
+        non_hermetic_unique_experiment = ["shard-%s-independent" % str(ctx.label)]
+
+    # Account for experiments.
+    experiments = get_effective_experiments(
+        test_target,
+        ENABLED_EXPERIMENTS + ctx.attr.experiments_INTERNAL_USE_ONLY + non_hermetic_unique_experiment,
+    )
+
+    pb = ctx.attr.product_bundle and ctx.attr.product_bundle[FuchsiaProductBundleInfo]
+
+    # Generate FuchsiaTestGroupInfo.
+    test_group = generate_FuchsiaTestGroupInfo(
+        ctx = ctx,
+        name = str(ctx.label),
+        environment = FuchsiaTestEnvironmentInfo(
+            exec_cpu = sdk.exec_cpu,
+            test_target = test_target,
+            product_bundle = pb,
+            experiments = experiments,
+        ),
+        runfiles = [
+            ctx.attr._run_tests_tool,
+            ctx.attr.environment_setup,
+            ctx.attr.non_test_deps,
+            ctx.attr.deps,
+        ] + (
+            [] if not pb or pb.is_remote else [pb.product_bundle]
+        ),
+        environment_setup = [
+            struct(
+                name = str(setup_dep.label),
+                executable = setup_dep[DefaultInfo].files_to_run.executable,
+                execroot = get_target_execroot(ctx, setup_dep),
+            )
+            for setup_dep in ctx.attr.environment_setup
+        ],
+        tests = [
+            struct(
+                name = str(dep.label),
+                executable = dep[DefaultInfo].files_to_run.executable,
+                execroot = get_target_execroot(ctx, dep),
+            )
+            for dep in ctx.attr.deps
+        ],
+        timeout_secs = ctx.attr.timeout_secs,
+    )
+
+    # Write test group configurations and a high level manifest.
+    test_manifest = write_test_manifests(ctx, test_group)
+
+    # Generate the local test orchestration executable for replicating infra testing.
+    executable, executable_runfiles = local_test_orchestration_executable(ctx, test_manifest)
+
+    return [
+        test_group,
+        DefaultInfo(
+            executable = executable,
+            files = depset([
+                test_manifest,
+                test_group.orchestrate_manifest,
+                test_group.subrunner_manifest,
+                executable,
+            ]),
+            runfiles = executable_runfiles.merge(test_group.runfiles),
+        ),
+    ]
+
+def _validate_direct_dependencies(test_target, deps):
+    for dep in deps:
+        if FuchsiaRunnableInfo in dep:
+            # We cannot run `fuchsia_package`, only `fuchsia_test_package`.
+            if not dep[FuchsiaRunnableInfo].is_test:
+                fail("%s is not a test" % dep)
+
+        if FuchsiaPackageInfo in dep:
+            # `fuchsia_test_package` cannot be run against host.
+            if test_target.is_host:
+                fail("%s is incompatible with `%s`" % (dep, test_target.key))
+
+            # The target cpu might not be known for prebuilt packages.
+            if not hasattr(dep[FuchsiaPackageInfo], "fuchsia_cpu"):
+                continue
+
+            # `fuchsia_test_package` must be built against the correct cpu architecture.
+            expected_cpu = test_target.fuchsia_cpu
+            actual_cpu = dep[FuchsiaPackageInfo].fuchsia_cpu
+            if expected_cpu != actual_cpu:
+                fail("%s (cpu %s) is incompatible with `%s` (cpu %s)" % (
+                    dep,
+                    actual_cpu,
+                    test_target.key,
+                    expected_cpu,
+                ))
+
+fuchsia_test_group_test = rule(
+    implementation = _fuchsia_test_group_impl,
+    doc = """Defines a collection of tests to be run together in a shared environment.""",
+    toolchains = ["@rules_fuchsia//fuchsia/toolchains:sdk"],
+    attrs = {
+        "test_target": attr.string(
+            doc = "Specify a `FUCHSIA_TEST_TARGET` to run the tests on.",
+            mandatory = True,
+        ),
+        "product_bundle": attr.label(
+            doc = "Specify a product bundle target for provisioning the `test_target`.",
+            providers = [FuchsiaProductBundleInfo],
+        ),
+        "environment_setup": attr.label_list(
+            doc = "A list of target actions to run before tests. Requires `hermetic = False`.",
+            cfg = build_with_asan_transition,
+        ),
+        "deps": attr.label_list(
+            doc = "The tests to include in this test group.",
+            cfg = build_with_asan_transition,
+        ),
+        "hermetic": attr.bool(
+            doc = "Controls whether this test group is automatically resharded.",
+        ),
+        "non_test_deps": attr.label_list(
+            doc = "Non-test runtime file dependencies to include in the testing environment.",
+        ),
+        "timeout_secs": attr.int(
+            doc = "The timeout in seconds for running this test group, including provisioning and environment setup.",
+        ),
+        "experiments_INTERNAL_USE_ONLY": attr.string_list(
+            doc = "Configure experiments to enable for this test group. Unsupported, for internal use only.",
+        ),
+    } | ASAN_ATTRS | BUILDDEF.attrs,
+    test = True,
+)

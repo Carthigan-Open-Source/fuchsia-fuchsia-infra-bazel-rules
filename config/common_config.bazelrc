@@ -1,0 +1,28 @@
+# Copyright 2023 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Fuchsia flag aliases
+build --flag_alias=override_fuchsia_api_level=@fuchsia_sdk//flags:fuchsia_api_level
+build --flag_alias=default_fuchsia_api_level=@fuchsia_sdk//flags:repository_default_fuchsia_api_level
+
+# Use platforms instead of crosstool_top
+build --incompatible_enable_cc_toolchain_resolution
+
+# TODO(http://b/319377689#comment5): Remove this flag when the linked issue is
+# fixed upstream.
+build --sandbox_add_mount_pair=/tmp
+
+# Disable the injection of magic TestTrimmingTransition at analysis time
+# which does not happen when aspects are visiting the configured graph,
+# creating conflicts. See https://fxrev.dev/1047976.
+build --experimental_retain_test_configuration_across_testonly
+cquery --experimental_retain_test_configuration_across_testonly
+aquery --experimental_retain_test_configuration_across_testonly
+
+# Use bzlmod exclusively for Bazel 7.1 - 8.x.
+common --enable_bzlmod
+common --noenable_workspace
+
+# We make the output writable by default
+common --experimental_writable_outputs
